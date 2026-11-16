@@ -138,3 +138,63 @@ promiseSequence_4([url_4], fetchBody_4)
     console.log("4.4.4.4.4.4.4.4.4.4.");
   })
   .catch((e) => console.error(e));
+
+console.log("---");
+console.log("5. Asynchronous Generators");
+
+function elapsedTime_5(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function* clock_5(interval, max = Infinity) {
+  for (let count = 1; count <= max; count++) {
+    await elapsedTime_5(interval);
+    yield count;
+  }
+}
+
+async function test_5() {
+  for await (let tick of clock_5(300, 10)) {
+    console.log("5:", tick);
+  }
+}
+
+test_5();
+
+console.log("---");
+console.log("6. Explicitely Declared Asynchronous Iterators");
+
+function clock_6(interval, max = Infinity) {
+  function until(time) {
+    return new Promise((resolve) => setTimeout(resolve, time - Date.now()));
+  }
+
+  return {
+    startTime: Date.now(),
+    count: 1,
+    async next() {
+      if (this.count > max) {
+        return { done: true };
+      }
+
+      let targetTime = this.startTime + this.count * interval;
+
+      await until(targetTime);
+
+      return {
+        value: this.count++,
+      };
+    },
+    [Symbol.asyncIterator]() {
+      return this;
+    },
+  };
+}
+
+async function test_6() {
+  for await (let tick of clock_6(300, 10)) {
+    console.log("6:", tick);
+  }
+}
+
+test_6();
